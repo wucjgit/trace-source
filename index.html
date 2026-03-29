@@ -19,6 +19,18 @@
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         .gradient-bg { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
         .card-shadow { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        /* 点阵打印效果字体 */
+        @font-face {
+            font-family: 'DotMatrix';
+            src: local('Courier New'), local('Monaco'), local('Consolas');
+        }
+        .dot-matrix {
+            font-family: 'Courier New', Monaco, Consolas, monospace;
+            font-weight: bold;
+            letter-spacing: 0.05em;
+            color: #1a1a1a;
+            text-shadow: 0.5px 0 0 rgba(0,0,0,0.3);
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800">
@@ -46,37 +58,49 @@
                 <!-- 产品卡片 -->
                 <section class="bg-white rounded-2xl card-shadow p-5 animate-slide-up">
                     <div class="flex gap-4">
-                        <div class="w-28 h-28 rounded-xl overflow-hidden bg-slate-100 flex-shrink-0">
+                        <div class="w-28 h-28 rounded-xl overflow-hidden bg-slate-100 flex-shrink-0 relative">
                             <img src="https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=400&h=400&fit=crop" alt="土鸡蛋" class="w-full h-full object-cover">
+                            <div class="absolute top-1 left-1" style="transform: rotate(-12deg);">
+                                <div class="w-11 h-11 rounded-full border-2 border-red-600 flex items-center justify-center relative">
+                                    <!-- 外圈虚线效果 -->
+                                    <div class="absolute inset-0.5 rounded-full border border-red-400 opacity-60"></div>
+                                    <!-- 五星 -->
+                                    <div class="absolute -top-1 text-red-600 text-[6px]">★</div>
+                                    <div class="text-center leading-tight">
+                                        <div class="text-[9px] text-red-600 font-black tracking-tight">正品</div>
+                                        <div class="text-[7px] text-red-500 font-bold mt-0.5">保证</div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div class="flex-1">
                             <div class="flex items-center gap-2 mb-1">
                                 <span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full font-medium">聚养</span>
                                 <span class="bg-amber-100 text-amber-700 text-xs px-2 py-0.5 rounded-full font-medium">初生蛋</span>
                             </div>
-                            <h2 class="text-lg font-bold text-slate-900">30枚装 农家散养土鸡蛋</h2>
-                            <p class="text-slate-500 text-sm mt-1">谷物喂养 · 林间散养</p>
-                            <div class="flex items-center gap-3 mt-2 text-xs text-slate-400">
-                                <span>30枚/盒 · 约1.5kg</span>
+                            <h2 class="text-lg font-bold text-slate-900">农家散养土鸡蛋</h2>
+                            <p class="text-slate-500 text-sm mt-1">谷物喂养 · 养殖场聚养</p>
+                            <div class="flex items-center gap-2 mt-2">
+                                <span id="spec-badge" class="border border-emerald-500 text-emerald-600 text-xs px-3 py-1 rounded-lg font-medium">30枚/盒</span>
                             </div>
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-100">
                         <div class="bg-slate-50 rounded-lg p-3">
                             <span class="text-slate-400 text-xs">产品批次</span>
-                            <p class="text-slate-800 font-medium text-sm" id="batch-no">--</p>
+                            <p class="dot-matrix text-sm mt-0.5" id="batch-no">--</p>
                         </div>
                         <div class="bg-slate-50 rounded-lg p-3">
                             <span class="text-slate-400 text-xs">生产日期</span>
-                            <p class="text-slate-800 font-medium text-sm" id="prod-date">--</p>
+                            <p class="dot-matrix text-sm mt-0.5" id="prod-date">--</p>
                         </div>
                         <div class="bg-slate-50 rounded-lg p-3">
                             <span class="text-slate-400 text-xs">产地</span>
-                            <p class="text-slate-800 font-medium text-sm">广西贵港市平南县</p>
+                            <p class="dot-matrix text-sm mt-0.5">广西贵港市平南县</p>
                         </div>
                         <div class="bg-slate-50 rounded-lg p-3">
                             <span class="text-slate-400 text-xs">保质期至</span>
-                            <p class="text-slate-800 font-medium text-sm" id="exp-date">--</p>
+                            <p class="dot-matrix text-sm mt-0.5" id="exp-date">--</p>
                         </div>
                     </div>
                 </section>
@@ -91,14 +115,15 @@
                     <div class="relative pl-4">
                         <div class="absolute left-1.5 top-2 bottom-8 w-0.5 bg-emerald-100"></div>
                         
-                        <div class="relative pb-6">
+                        <div class="relative pb-6" id="check-history">
                             <div class="absolute left-0 top-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white shadow breathing-dot"></div>
                             <div class="pl-6">
                                 <div class="flex justify-between items-start">
                                     <span class="text-sm font-bold text-slate-800">扫码查验</span>
-                                    <span class="text-xs text-emerald-600 font-medium">刚刚</span>
+                                    <span class="text-xs text-emerald-600 font-medium" id="latest-check">刚刚</span>
                                 </div>
                                 <p class="text-xs text-slate-500 mt-1">经查验，此商品为白杨树生态农场正品，请放心食用。</p>
+                                <div id="history-list"></div>
                             </div>
                         </div>
 
@@ -198,6 +223,8 @@
                     </button>
                 </div>
 
+
+
                 <div class="text-center pt-4 pb-safe">
                     <p class="text-xs text-slate-400 flex items-center justify-center gap-1">
                         <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
@@ -226,23 +253,92 @@
     </div>
 
     <script>
+        // 从 URL 参数获取二维码数据
+        function getQRData() {
+            const params = new URLSearchParams(window.location.search);
+            const encryptedData = params.get('d');
+            
+            if (!encryptedData) return null;
+            
+            try {
+                // Base64 解密
+                const data = atob(encryptedData);
+                
+                // 解析格式: 批次号|规格|生产日期
+                const parts = data.split('|');
+                if (parts.length !== 3) return null;
+                
+                return {
+                    batch: parts[0],
+                    spec: parts[1],
+                    prodDate: parts[2]
+                };
+            } catch (e) {
+                // 解密失败
+                return null;
+            }
+        }
+
         // 动态生成日期
         function initDates() {
+            const qrData = getQRData();
             const today = new Date();
             const format = d => d.toISOString().split('T')[0];
             
-            const layDate = new Date(today); layDate.setDate(today.getDate() - 2);
-            const packDate = new Date(today); packDate.setDate(today.getDate() - 1);
-            const expDate = new Date(today); expDate.setDate(today.getDate() + 30);
+            // 如果二维码数据缺失或无效，显示短横线
+            if (!qrData || !qrData.batch || !qrData.prodDate) {
+                document.getElementById('batch-no').textContent = '--';
+                document.getElementById('prod-date').textContent = '--';
+                document.getElementById('exp-date').textContent = '--';
+                document.getElementById('date-lay').textContent = '--';
+                document.getElementById('date-inspect').textContent = '--';
+                document.getElementById('date-pack').textContent = '--';
+                return;
+            }
             
-            const batch = 'LY' + today.toISOString().slice(0,10).replace(/-/g,'') + '001';
+            // 从二维码解析数据
+            const batch = qrData.batch;
+            const spec = qrData.spec;
+            const prodDate = new Date(qrData.prodDate);
             
+            // 检查日期是否有效
+            if (isNaN(prodDate.getTime())) {
+                document.getElementById('batch-no').textContent = '--';
+                document.getElementById('prod-date').textContent = '--';
+                document.getElementById('exp-date').textContent = '--';
+                document.getElementById('date-lay').textContent = '--';
+                document.getElementById('date-inspect').textContent = '--';
+                document.getElementById('date-pack').textContent = '--';
+                return;
+            }
+            
+            // 计算各日期
+            // 基地产蛋日期 = 生产日期
+            const layDate = new Date(prodDate);
+            
+            // 品质检验日期 = 生产日期 + 1天
+            const inspectDate = new Date(prodDate);
+            inspectDate.setDate(prodDate.getDate() + 1);
+            
+            // 分拣包装日期 = 生产日期 + 2天
+            const packDate = new Date(prodDate);
+            packDate.setDate(prodDate.getDate() + 2);
+            
+            // 保质期至 = 生产日期 + 30天
+            const expDate = new Date(prodDate);
+            expDate.setDate(prodDate.getDate() + 30);
+            
+            // 更新页面显示
             document.getElementById('batch-no').textContent = batch;
-            document.getElementById('prod-date').textContent = format(packDate);
+            document.getElementById('prod-date').textContent = format(prodDate);
             document.getElementById('exp-date').textContent = format(expDate);
-            document.getElementById('date-pack').textContent = format(packDate);
-            document.getElementById('date-inspect').textContent = format(packDate);
             document.getElementById('date-lay').textContent = format(layDate);
+            document.getElementById('date-inspect').textContent = format(inspectDate);
+            document.getElementById('date-pack').textContent = format(packDate);
+            
+            // 更新规格徽章
+            const specNum = spec || '30';
+            document.getElementById('spec-badge').textContent = specNum + ' 枚 / 盒';
         }
 
         // 弹窗控制
@@ -276,7 +372,91 @@
             }, 300);
         }
 
+        // 记录查验历史到本地存储
+        function recordCheckHistory() {
+            const currentUrl = window.location.href;
+            const now = new Date();
+            const storageKey = 'trace_check_history';
+            
+            // 获取现有历史记录
+            let history = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            
+            // 如果该链接没有记录，创建新数组
+            if (!history[currentUrl]) {
+                history[currentUrl] = [];
+            }
+            
+            // 添加本次查验记录
+            history[currentUrl].unshift({
+                time: now.toISOString(),
+                timestamp: now.getTime()
+            });
+            
+            // 只保留最近10次记录
+            if (history[currentUrl].length > 10) {
+                history[currentUrl] = history[currentUrl].slice(0, 10);
+            }
+            
+            // 保存到本地存储
+            localStorage.setItem(storageKey, JSON.stringify(history));
+            
+            // 显示历史记录
+            displayCheckHistory(history[currentUrl]);
+        }
+
+        // 显示查验历史
+        function displayCheckHistory(records) {
+            if (!records || records.length <= 1) return;
+            
+            const historyList = document.getElementById('history-list');
+            const now = new Date();
+            
+            // 显示之前的历史记录（除了最新的）
+            let html = '<div class="text-xs text-slate-400 mt-2 pt-2 border-t border-slate-100 space-y-1">历史查验：</div>';
+            
+            records.slice(1).forEach((record, index) => {
+                const recordTime = new Date(record.time);
+                const diffMs = now - recordTime;
+                const diffMins = Math.floor(diffMs / 60000);
+                const diffHours = Math.floor(diffMs / 3600000);
+                const diffDays = Math.floor(diffMs / 86400000);
+                
+                let timeText;
+                if (diffMins < 1) {
+                    timeText = '刚刚';
+                } else if (diffMins < 60) {
+                    timeText = diffMins + '分钟前';
+                } else if (diffHours < 24) {
+                    timeText = diffHours + '小时前';
+                } else if (diffDays < 7) {
+                    timeText = diffDays + '天前';
+                } else {
+                    timeText = recordTime.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                }
+                
+                html += `<div class="text-xs text-slate-400 flex justify-between font-light py-0.5"><span>第${records.length - index}次</span><span>${timeText}</span></div>`;
+            });
+            
+            historyList.innerHTML = html;
+        }
+
+        // 格式化时间差
+        function formatTimeDiff(date) {
+            const now = new Date();
+            const diff = now - date;
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+            
+            if (minutes < 1) return '刚刚';
+            if (minutes < 60) return minutes + '分钟前';
+            if (hours < 24) return hours + '小时前';
+            if (days < 7) return days + '天前';
+            return date.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' });
+        }
+
         initDates();
+        recordCheckHistory();
     </script>
 </body>
 </html>

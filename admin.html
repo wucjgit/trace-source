@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>溯源二维码生成 - 白杨树生态农场</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+    <div class="max-w-md mx-auto min-h-screen bg-white shadow-2xl">
+        <!-- 头部 -->
+        <div class="gradient-bg px-6 py-8">
+            <h1 class="text-white text-xl font-bold text-center">溯源二维码生成</h1>
+            <p class="text-white/70 text-sm text-center mt-1">白杨树生态农场管理系统</p>
+        </div>
+
+        <div class="p-6 space-y-6">
+            <!-- 输入表单 -->
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">产品批次编码</label>
+                    <input type="text" id="batch" 
+                        class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">盒装规格</label>
+                    <div class="grid grid-cols-4 gap-2" id="specBadges">
+                        <button type="button" data-value="4" class="spec-badge py-2 px-1 rounded-lg border text-sm font-medium transition-colors duration-200" style="border-color: #10b981; color: #059669;">4枚</button>
+                        <button type="button" data-value="6" class="spec-badge py-2 px-1 rounded-lg border text-sm font-medium transition-colors duration-200" style="border-color: #10b981; color: #059669;">6枚</button>
+                        <button type="button" data-value="8" class="spec-badge py-2 px-1 rounded-lg border text-sm font-medium transition-colors duration-200" style="border-color: #10b981; color: #059669;">8枚</button>
+                        <button type="button" data-value="10" class="spec-badge py-2 px-1 rounded-lg border text-sm font-medium transition-colors duration-200" style="border-color: #10b981; color: #059669;">10枚</button>
+                        <button type="button" data-value="12" class="spec-badge py-2 px-1 rounded-lg border text-sm font-medium transition-colors duration-200" style="border-color: #10b981; color: #059669;">12枚</button>
+                        <button type="button" data-value="15" class="spec-badge py-2 px-1 rounded-lg border text-sm font-medium transition-colors duration-200" style="border-color: #10b981; background-color: #10b981; color: #ffffff;">15枚</button>
+                        <button type="button" data-value="20" class="spec-badge py-2 px-1 rounded-lg border text-sm font-medium transition-colors duration-200" style="border-color: #10b981; color: #059669;">20枚</button>
+                        <button type="button" data-value="30" class="spec-badge py-2 px-1 rounded-lg border text-sm font-medium transition-colors duration-200" style="border-color: #10b981; color: #059669;">30枚</button>
+                    </div>
+                    <input type="hidden" id="spec" value="15">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">生产日期</label>
+                    <input type="date" id="prodDate" 
+                        class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100">
+                    <p class="text-xs text-slate-400 mt-1">* 默认从批次号提取，可手动修改</p>
+                </div>
+            </div>
+
+            <!-- 生成按钮 -->
+            <button onclick="generateQR()" 
+                class="w-full gradient-bg text-white py-4 rounded-xl font-medium shadow-lg shadow-emerald-600/20 hover:shadow-xl hover:shadow-emerald-600/30 transition-all">
+                生成溯源二维码
+            </button>
+
+            <!-- 说明 -->
+            <div class="bg-amber-50 rounded-xl p-4 border border-amber-100">
+                <div class="flex gap-3">
+                    <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <div class="text-sm text-amber-800">
+                        <p class="font-medium mb-1">二维码信息说明</p>
+                        <p class="text-xs leading-relaxed">二维码中仅包含：批次号、规格、生产日期。其他信息（检验日期、包装日期、保质期等）由系统自动计算。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 二维码模态窗口 -->
+    <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl transform scale-95 opacity-0 transition-all duration-300" id="qrModalContent">
+            <!-- 头部 -->
+            <div class="gradient-bg px-6 py-4 flex justify-between items-center">
+                <h3 class="text-white font-bold">溯源二维码</h3>
+                <button onclick="closeQRModal()" class="text-white/80 hover:text-white">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- 内容 -->
+            <div class="p-6 text-center">
+                <div id="qrcode" class="flex justify-center mb-4"></div>
+                <p class="text-sm text-slate-600 font-medium mb-1">扫描二维码查看溯源信息</p>
+                <p class="text-xs text-slate-400 break-all px-2" id="qrData"></p>
+            </div>
+            
+            <!-- 按钮 -->
+            <div class="px-6 pb-6 space-y-3">
+                <button onclick="saveQRImage()" 
+                    class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-medium transition-colors flex items-center justify-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    保存为图片
+                </button>
+                <button onclick="printQR()" 
+                    class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-medium transition-colors flex items-center justify-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                    </svg>
+                    打印二维码
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 打印区域（隐藏） -->
+    <div id="printArea" class="hidden">
+        <div style="text-align: center; padding: 20px;">
+            <div id="printQR"></div>
+            <p style="font-size: 12px; color: #666; margin-top: 10px;">白杨树生态农场 · 扫码溯源</p>
+        </div>
+    </div>
+
+    <script>
+        // 从批次号提取生产日期
+        function extractDateFromBatch(batch) {
+            const match = batch.match(/^LY(\d{4})(\d{2})(\d{2})/);
+            if (match) {
+                return `${match[1]}-${match[2]}-${match[3]}`;
+            }
+            return '';
+        }
+
+        // 生成批次号：LY + 年月日 + 3位序号
+        function generateBatchNumber() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            // 使用当前时间的小时分钟秒作为3位序号 (001-999)
+            const seq = String(now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds()).padStart(3, '0');
+            return `LY${year}${month}${day}${seq}`;
+        }
+
+        // 更新生产日期显示（仅当用户未手动修改时）
+        let isDateManuallyEdited = false;
+        
+        function updateProdDateFromBatch() {
+            if (!isDateManuallyEdited) {
+                const batch = document.getElementById('batch').value;
+                const date = extractDateFromBatch(batch);
+                if (date) {
+                    document.getElementById('prodDate').value = date;
+                }
+            }
+        }
+
+        // 设置默认值
+        const defaultBatch = generateBatchNumber();
+        document.getElementById('batch').value = defaultBatch;
+        document.getElementById('prodDate').value = extractDateFromBatch(defaultBatch);
+
+        // 监听批次号变化
+        document.getElementById('batch').addEventListener('input', updateProdDateFromBatch);
+        
+        // 监听生产日期手动修改
+        document.getElementById('prodDate').addEventListener('input', function() {
+            isDateManuallyEdited = true;
+        });
+
+        // 盒装规格徽章选择
+        document.querySelectorAll('.spec-badge').forEach(badge => {
+            badge.addEventListener('click', function() {
+                // 移除所有选中状态（只改变颜色，不改变尺寸）
+                document.querySelectorAll('.spec-badge').forEach(b => {
+                    b.style.borderColor = '#10b981';
+                    b.style.backgroundColor = 'transparent';
+                    b.style.color = '#059669';
+                });
+                // 添加选中状态（只改变颜色）
+                this.style.borderColor = '#10b981';
+                this.style.backgroundColor = '#10b981';
+                this.style.color = '#ffffff';
+                // 更新隐藏input的值
+                document.getElementById('spec').value = this.dataset.value;
+            });
+        });
+
+        function generateQR() {
+            const batch = document.getElementById('batch').value.trim();
+            const spec = document.getElementById('spec').value;
+            const prodDate = document.getElementById('prodDate').value;
+
+            if (!batch || !prodDate) {
+                alert('请填写完整的批次编码和生产日期');
+                return;
+            }
+
+            // 构建二维码数据（简洁格式）
+            // 格式: 批次号|规格|生产日期
+            const qrData = `${batch}|${spec}|${prodDate}`;
+            
+            // 使用 Base64 简单加密
+            const encryptedData = btoa(qrData);
+            
+            // 构建溯源URL
+            const baseUrl = window.location.origin + '/index.html';
+            const traceUrl = `${baseUrl}?d=${encryptedData}`;
+
+            // 清空之前的二维码
+            document.getElementById('qrcode').innerHTML = '';
+            document.getElementById('printQR').innerHTML = '';
+
+            // 生成显示用二维码
+            const displayQR = document.createElement('div');
+            displayQR.style.position = 'relative';
+            displayQR.style.display = 'inline-block';
+            document.getElementById('qrcode').appendChild(displayQR);
+            
+            new QRCode(displayQR, {
+                text: traceUrl,
+                width: 200,
+                height: 200,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            // 添加黑色边框
+            displayQR.style.padding = '8px';
+            displayQR.style.border = '2px solid #1a1a1a';
+            displayQR.style.borderRadius = '4px';
+            displayQR.style.backgroundColor = 'white';
+
+            // 添加品牌Logo到显示二维码
+            addLogoToQR(displayQR, 200);
+
+            // 生成打印用二维码
+            const printQRDiv = document.createElement('div');
+            printQRDiv.style.position = 'relative';
+            printQRDiv.style.display = 'inline-block';
+            printQRDiv.style.padding = '6px';
+            printQRDiv.style.border = '1.5px solid #1a1a1a';
+            printQRDiv.style.borderRadius = '4px';
+            printQRDiv.style.backgroundColor = 'white';
+            document.getElementById('printQR').appendChild(printQRDiv);
+            
+            new QRCode(printQRDiv, {
+                text: traceUrl,
+                width: 150,
+                height: 150,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            // 添加品牌Logo到打印二维码
+            addLogoToQR(printQRDiv, 150);
+
+            // 显示模态窗口
+            document.getElementById('qrData').innerHTML = `
+                <div class="space-y-2 text-left">
+                    <div class="flex items-center justify-between py-1 border-b border-slate-100">
+                        <span class="text-xs text-slate-400">产品批次</span>
+                        <span class="text-sm font-medium text-slate-700">${batch}</span>
+                    </div>
+                    <div class="flex items-center justify-between py-1 border-b border-slate-100">
+                        <span class="text-xs text-slate-400">盒装规格</span>
+                        <span class="text-sm font-medium text-slate-700">${spec}枚 / 盒</span>
+                    </div>
+                    <div class="flex items-center justify-between py-1">
+                        <span class="text-xs text-slate-400">生产日期</span>
+                        <span class="text-sm font-medium text-slate-700">${prodDate}</span>
+                    </div>
+                </div>
+                <a href="${traceUrl}" target="_blank" class="inline-block mt-3 text-emerald-600 hover:text-emerald-700 text-xs underline">点击测试溯源页面 →</a>
+            `;
+            openQRModal();
+
+            // 滚动到结果
+            document.getElementById('qrResult').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 打开二维码模态窗口
+        function openQRModal() {
+            const modal = document.getElementById('qrModal');
+            const content = document.getElementById('qrModalContent');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        // 关闭二维码模态窗口
+        function closeQRModal() {
+            const modal = document.getElementById('qrModal');
+            const content = document.getElementById('qrModalContent');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        // 点击背景关闭模态窗口
+        document.getElementById('qrModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeQRModal();
+            }
+        });
+
+        // 添加品牌Logo到二维码中心
+        function addLogoToQR(qrContainer, qrSize) {
+            const logoSize = Math.round(qrSize * 0.25); // Logo占二维码的25%
+            const logo = document.createElement('img');
+            logo.src = 'bys_thumb.png';
+            logo.style.position = 'absolute';
+            logo.style.top = '50%';
+            logo.style.left = '50%';
+            logo.style.transform = 'translate(-50%, -50%)';
+            logo.style.width = logoSize + 'px';
+            logo.style.height = logoSize + 'px';
+            logo.style.borderRadius = '8px';
+            logo.style.backgroundColor = 'white';
+            logo.style.padding = '2px';
+            logo.style.objectFit = 'contain';
+            logo.style.boxShadow = '0 2px 8px rgba(0,0,0,0.15)';
+            
+            // 等待二维码生成完成后再添加Logo
+            setTimeout(() => {
+                qrContainer.appendChild(logo);
+            }, 100);
+        }
+
+        // 保存二维码为图片
+        function saveQRImage() {
+            const qrContainer = document.getElementById('qrcode').firstChild;
+            if (!qrContainer) {
+                alert('请先生成二维码');
+                return;
+            }
+
+            // 获取批次号作为文件名
+            const batch = document.getElementById('batch').value || 'QRCode';
+            const filename = `溯源码_${batch}.png`;
+
+            // 使用 html2canvas 将二维码容器转为图片
+            import('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.esm.js')
+                .then(html2canvas => {
+                    return html2canvas.default(qrContainer, {
+                        backgroundColor: '#ffffff',
+                        scale: 2,
+                        useCORS: true,
+                        allowTaint: true
+                    });
+                })
+                .then(canvas => {
+                    // 创建下载链接
+                    const link = document.createElement('a');
+                    link.download = filename;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                })
+                .catch(err => {
+                    console.error('保存失败:', err);
+                    alert('保存失败，请重试');
+                });
+        }
+
+        function printQR() {
+            const printWindow = window.open('', '_blank');
+            const printContent = document.getElementById('printArea').innerHTML;
+            
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>打印二维码</title>
+                    <style>
+                        body { margin: 0; padding: 20px; text-align: center; }
+                        @media print { body { padding: 0; } }
+                    </style>
+                </head>
+                <body>
+                    ${printContent}
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(() => {
+                printWindow.print();
+                printWindow.close();
+            }, 250);
+        }
+    </script>
+</body>
+</html>
